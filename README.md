@@ -6,6 +6,10 @@ anchor pins your agent to specific model versions, snapshots their behavior, and
 
 ## Setup
 
+```bash
+pip install "git+https://github.com/devsoniclk/anchor.git"
+```
+
 Create `anchor.yaml` in your project root:
 
 ```yaml
