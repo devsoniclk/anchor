@@ -57,3 +57,13 @@ class TestSnapshotStore:
         self.store.record(path, "m", "prompt", "resp", metadata={"temp": 0.5})
         entries = self.store.load(path)
         assert entries[0]["metadata"]["temp"] == 0.5
+
+
+def test_store_does_not_create_its_folder_until_recording(tmp_path):
+    base = tmp_path / "snapshots"
+    store = SnapshotStore(base_dir=base)
+    assert not base.exists()
+    assert store.list_suites() == []
+
+    store.record(base / "suite.jsonl", "m", "p", "r")
+    assert store.list_suites() == [base / "suite.jsonl"]
