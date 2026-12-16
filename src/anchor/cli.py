@@ -130,7 +130,9 @@ def diff(suite: str, from_model: str, to_model: str, json_output: bool):
     if json_output:
         click.echo(json.dumps(report.to_dict(), indent=2))
     else:
-        console.print(report.to_text())
+        # Model output can contain [brackets]; print it as plain text so Rich
+        # does not read them as markup.
+        console.print(report.to_text(), markup=False, highlight=False)
 
 
 @main.command("config")

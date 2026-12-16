@@ -15,8 +15,9 @@ class SnapshotStore:
     """
 
     def __init__(self, base_dir: str | Path = "snapshots"):
+        # Created on demand: record() makes the suite's folder, and reading
+        # or diffing should not leave an empty snapshots/ folder behind.
         self._base_dir = Path(base_dir)
-        self._base_dir.mkdir(parents=True, exist_ok=True)
 
     def record(
         self,

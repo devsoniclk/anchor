@@ -85,3 +85,39 @@ class TestDiffEngine:
         d = report.to_dict()
         assert d["model_a"] == "a"
         assert isinstance(d["prompts"], list)
+
+
+def test_text_diff_keeps_headers_and_last_line_separate():
+    diff = DiffEngine().text_diff("a\nb\nc", "a\nB\nC")
+    assert diff.splitlines() == [
+        "--- model_a",
+        "+++ model_b",
+        "@@ -1,3 +1,3 @@",
+        " a",
+        "-b",
+        "-c",
+        "+B",
+        "+C",
+    ]
+
+
+def test_cli_diff_prints_brackets_in_responses_verbatim(tmp_path, monkeypatch):
+    from click.testing import CliRunner
+
+    from anchor.cli import main
+    from anchor.snapshot import SnapshotStore
+
+    monkeypatch.chdir(tmp_path)
+    suite = tmp_path / "suite.jsonl"
+    store = SnapshotStore(base_dir=tmp_path)
+    store.record(suite, "old", "q", "use [bold]x[/bold] here")
+    store.record(suite, "new", "q", "use [red]y[/red] here")
+
+    result = CliRunner().invoke(
+        main, ["diff", "--suite", str(suite), "--from-model", "old", "--to-model", "new"]
+    )
+
+    assert result.exit_code == 0, result.output
+    assert "[bold]x[/bold]" in result.output
+    assert "[red]y[/red]" in result.output
+    assert not (tmp_path / "snapshots").exists()

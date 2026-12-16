@@ -91,14 +91,15 @@ class DiffEngine:
         Returns:
             Unified diff string.
         """
-        a_lines = response_a.splitlines(keepends=True)
-        b_lines = response_b.splitlines(keepends=True)
+        # Compare lines without their endings and join with newlines, so the
+        # ---/+++/@@ headers and a last line with no trailing newline each
+        # stay on a line of their own.
         diff = difflib.unified_diff(
-            a_lines, b_lines,
+            response_a.splitlines(), response_b.splitlines(),
             fromfile="model_a", tofile="model_b",
             lineterm="",
         )
-        return "".join(diff)
+        return "\n".join(diff)
 
     def semantic_score(self, response_a: str, response_b: str) -> float:
         """Compute a semantic similarity score between two responses.
