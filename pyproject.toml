@@ -10,7 +10,7 @@ readme = "README.md"
 license = "MIT"
 requires-python = ">=3.10"
 authors = [
-    { name = "Nous Research" },
+    { name = "Lakshitha Dananjaya" },
 ]
 dependencies = [
     "pyyaml>=6.0",
